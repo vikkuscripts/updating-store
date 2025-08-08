@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Product Billing</title>
+  <style>
+    header {
+  background-color: #A24857;
+  padding: 10px 20px;
+  color: white;
+  margin-bottom: 20px;
+}
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.logo {
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.nav-links a {
+  color: white;
+  text-decoration: none;
+  margin-left: 20px;
+  font-size: 14px;
+}
+
+.nav-links a:hover {
+  text-decoration: underline;
+}
+
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+
+    form {
+      max-width: 300px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    label {
+      margin: 6px 0 2px;
+      font-size: 14px;
+    }
+
+    input, select,button {
+      font-size: 12px;
+      padding: 6px;
+      margin-bottom: 10px;
+    }
+     button {
+  padding: 10px 20px;
+  margin-top: 20px;
+  background-color: #1667d1;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+button:hover {
+  background-color: #1877F2; /* slightly darker blue on hover */
+}
+.delete-btn {
+  background-color: #ff4d4d;
+  color: white;
+  border: none;
+  padding: 4px 10px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.delete-btn:hover {
+  background-color: #cc0000;
+}
+.duplicate-btn {
+  background-color: skyblue;
+  color: white;
+  border: none;
+  padding: 4px 10px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.delete-btn:hover {
+  background-color: #cc0000;
+}
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    table, th, td {
+      border: 1px solid #aaa;
+    }
+
+    th, td {
+      padding: 6px;
+      text-align: center;
+    }
+
+    #dataSection {
+      display: none;
+    }
+
+    .action-btns button {
+      margin: 2px;
+      padding: 4px 8px;
+    }
+  </style>
+</head>
+<body>
+<header>
+  <nav class="navbar">
+    <span class="logo">My App</span>
+    <div class="nav-links">
+      <a href="?page=form">Enquiry Form</a>
+    </div>
+  </nav>
+</header>
+
+  <h3>Product Entry</h3>
+ 
+  <form onsubmit="event.preventDefault(); addToTable();">
+    <label for="product">Product:</label>
+    <select id="product" onchange="updateRateAndGST()">
+      <option value="">--Select--</option>
+      <option value="Phone">Phone</option>
+      <option value="Table">Table</option>
+      <option value="Pen">Pen</option>
+      <option value="Mouse">Mouse</option>
+      <option value="Copy">Copy</option>
+      <option value="Computer">Computer</option>
+    </select>
+
+    <label for="quantity">Quantity:</label>
+    <input type="number" id="quantity" min="1" value="1" onchange="updateGST()" />
+
+    <label for="rate">Quoted Rate:</label>
+    <input type="text" id="rate" readonly />
+
+    <label for="gstPercent">GST %:</label>
+    <input type="text" id="gstPercent" value="18%" readonly />
+
+    <label for="gstAmount">GST Amount:</label>
+    <input type="text" id="gstAmount" readonly />
+
+    <label for="totalPrice">Total Price:</label>
+    <input type="text" id="totalPrice" readonly />
+
+    <button type="submit">Submit</button>
+  </form>
+
+  <div id="dataSection">
+    <table id="dataTable">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Quantity</th>
+          <th>Quoted Rate</th>
+          <th>GST %</th>
+          <th>GST Amount</th>
+          <th>Total Price</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const productRates = {
+      Phone: 3000,
+      Table: 1000,
+      Pen: 18,
+      Mouse: 800,
+      Copy: 150,
+      Computer: 15000
+    };
+
+    function updateRateAndGST() {
+      const product = document.getElementById("product").value;
+      const rate = productRates[product] || 0;
+      document.getElementById("rate").value = rate;
+      updateGST();
+    }
+
+    function updateGST() {
+      const quantity = parseInt(document.getElementById("quantity").value) || 1;
+      const rate = parseFloat(document.getElementById("rate").value) || 0;
+      const gstPercent = parseFloat(document.getElementById("gstPercent").value);
+
+      const baseAmount = quantity * rate;
+      const gstAmount = baseAmount * gstPercent / 100;
+      const totalPrice = baseAmount + gstAmount;
+
+      document.getElementById("gstAmount").value = gstAmount.toFixed(2);
+      document.getElementById("totalPrice").value = totalPrice.toFixed(2);
+    }
+
+    function addToTable() {
+      const product = document.getElementById("product").value;
+      const quantity = document.getElementById("quantity").value;
+      const rate = document.getElementById("rate").value;
+      const gstPercent = document.getElementById("gstPercent").value;
+      const gstAmount = document.getElementById("gstAmount").value;
+      const totalPrice = document.getElementById("totalPrice").value;
+
+      if (!product || !rate) {
+        alert("Please select a product.");
+        return;
+      }
+
+      const row = document.createElement("tr");
+
+      row.innerHTML = 
+        <td>${product}</td>
+        <td>${quantity}</td>
+        <td>${rate}</td>
+        <td>${gstPercent}</td>
+        <td>${gstAmount}</td>
+        <td>${totalPrice}</td>
+        <td class="action-btns">
+          <button onclick="submitRow(this)">Submit</button>
+          <button class="delete-btn" onclick="deleteRow(this)">Delete</button>
+          <button  class="duplicate-btn" onclick="duplicateRow(this)">Duplicate</button>
+        </td>
+      ;
+
+      document.getElementById("tableBody").appendChild(row);
+      document.getElementById("dataSection").style.display = "block";
+    }
+
+   function submitRow(btn) {
+  const row = btn.closest("tr");
+  const data = [...row.children].slice(0, 6).map(cell => cell.textContent);
+
+  google.script.run
+    .withSuccessHandler(() => {
+      alert("Row submitted to Google Sheet:\n" + data.join(", "));
+    })
+    .withFailureHandler(error => {
+      console.error("Submit error:", error);
+      alert("Error submitting row: " + error.message);
+    })
+    .submitTableRowToSheet(data);
+}
+
+
+    function deleteRow(btn) {
+      const row = btn.closest("tr");
+      const tbody = document.getElementById("tableBody");
+      tbody.removeChild(row);
+
+      // Hide table if no rows remain
+      if (tbody.rows.length === 0) {
+        document.getElementById("dataSection").style.display = "none";
+      }
+    }
+
+    function duplicateRow(btn) {
+      const row = btn.closest("tr");
+      const clone = row.cloneNode(true);
+
+      // Reattach event handlers to the buttons in the cloned row
+      const buttons = clone.querySelectorAll("button");
+      buttons[0].onclick = function () { submitRow(this); };
+      buttons[1].onclick = function () { deleteRow(this); };
+      buttons[2].onclick = function () { duplicateRow(this); };
+
+      document.getElementById("tableBody").appendChild(clone);
+    }
+
+  </script>
+
+
+</body>
+</html> 
+this is my index.html
+
+
+
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+ <style>
+  body { font-family: Arial, sans-serif; margin: 10px; }
+  h2 { text-align: center; color:deep-black; font-weight: bold; }
+  label { font-weight: bold; margin-top: 10px; display: block; }
+  input, select, textarea { width: 100%; padding: 8px; margin: 5px 0; box-sizing: border-box; font-size: 14px; }
+  input::placeholder, textarea::placeholder {
+    font-size: 14px;  /* smaller placeholder text */
+    color: #999;
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+  .col-4 { flex: 1 1 32%; min-width: 100px; }
+  .col-12 { flex: 1 1 100%; }
+  
+  button {
+  padding: 10px 20px;
+  margin-top: 20px;
+  background-color: #1667d1;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+button:hover {
+  background-color: #1877F2; /* slightly darker blue on hover */
+}
+
+  @media (max-width: 600px) {
+    .col-4 { flex: 1 1 48%; }
+  }
+  @media (max-width: 400px) {
+    .col-4 { flex: 1 1 100%; }
+  }
+</style>
+
+
+  </head>
+  <body>
+    <h2>Enquiry Capture Form</h2>
+     
+    <div class="row">
+  <div class="col-4">
+    <label>Source of Enquiry</label>
+    <select id="source"><option>Select</option>
+      <option>Telephone</option>
+      <option>Email</option>
+      <option>Phone</option>
+    </select>
+      
+  </div>
+  <div class="col-4">
+    <label>Client Name</label>
+    <input type="text" id="clientName" placeholder="Enter Client Name">
+  </div>
+  <div class="col-4">
+    <label>Architect Name</label>
+    <input type="text" id="architectName" placeholder="Enter Architect Name">
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-4">
+    <label>Client Contact No</label>
+    <input type="text" id="clientContact" placeholder="Enter Client Contact No">
+  </div>
+  <div class="col-4">
+    <label>Architect Contact No</label>
+    <input type="text" id="architectContact" placeholder="Enter Architect Contact No">
+  </div>
+  <div class="col-4">
+    <label>Client Mail ID</label>
+    <input type="email" id="clientMail" placeholder="Enter Client Mail ID">
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-4">
+    <label>Client Company Name</label>
+    <input type="text" id="clientCompany" placeholder="Enter Client Company Name">
+  </div>
+  <div class="col-4">
+    <label>Ref Name</label>
+    <input type="text" id="refName" placeholder="Enter Ref Name">
+  </div>
+  <div class="col-4">
+    <label>Ref Person Number</label>
+    <input type="text" id="refNumber" placeholder="Enter Ref Person Number">
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-4">
+    <label>Sales Person Name</label>
+    <input type="text" id="salesPerson" placeholder="Enter Sales Person Name">
+  </div>
+  <div class="col-4">
+    <label>Project Type</label>
+    <input type="text" id="projectType" placeholder="Enter Project Type">
+  </div>
+  <div class="col-4">
+    <label>Lead Time in Days</label>
+    <input type="number" id="leadTime" placeholder="Enter Lead Time">
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-4">
+    <label>Lead Status</label>
+    <select id="leadStatus">
+      <option value="">Select</option>
+      <option>New</option>
+      <option>In Progress</option>
+      <option>Closed</option>
+    </select>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-12">
+    <label>Notes</label>
+    <textarea id="notes" placeholder="Enter Notes"></textarea>
+  </div>
+</div>
+
+    <button onclick="submitData()">Submit</button>
+    
+
+    <script>
+      function submitData() {
+        const data = {
+          enquiryNumber: "AutoGen-" + Date.now(),
+          source: document.getElementById('source').value,
+          clientName: document.getElementById('clientName').value,
+          architectName: document.getElementById('architectName').value,
+          clientContact: document.getElementById('clientContact').value,
+          architectContact: document.getElementById('architectContact').value,
+          clientMail: document.getElementById('clientMail').value,
+          clientCompany: document.getElementById('clientCompany').value,
+          refName: document.getElementById('refName').value,
+          refNumber: document.getElementById('refNumber').value,
+          salesPerson: document.getElementById('salesPerson').value,
+          projectType: document.getElementById('projectType').value,
+          leadTime: document.getElementById('leadTime').value,
+          leadStatus: document.getElementById('leadStatus').value,
+          notes: document.getElementById('notes').value
+        };
+        google.script.run.withSuccessHandler(() => {
+          alert('Enquiry submitted successfully!');
+        }).submitForm(data);
+      }
+    </script>\
+     <a href="?page=index">Back to Home</a>
+  </body>
+</html>
