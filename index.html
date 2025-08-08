@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Product Billing</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+
+    form {
+      max-width: 300px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    label {
+      margin: 6px 0 2px;
+      font-size: 14px;
+    }
+
+    input, select,button {
+      font-size: 12px;
+      padding: 6px;
+      margin-bottom: 10px;
+    }
+     button {
+  padding: 10px 20px;
+  margin-top: 20px;
+  background-color: #1667d1;
+  border: none;
+  border-radius: 10px;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+button:hover {
+  background-color: #1877F2; /* slightly darker blue on hover */
+}
+.delete-btn {
+  background-color: #ff4d4d;
+  color: white;
+  border: none;
+  padding: 4px 10px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+.delete-btn:hover {
+  background-color: #cc0000;
+}
+.duplicate-btn {
+  background-color: skyblue;
+  color: white;
+  border: none;
+  padding: 4px 10px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.delete-btn:hover {
+  background-color: #cc0000;
+}
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+
+    table, th, td {
+      border: 1px solid #aaa;
+    }
+
+    th, td {
+      padding: 6px;
+      text-align: center;
+    }
+
+    #dataSection {
+      display: none;
+    }
+
+    .action-btns button {
+      margin: 2px;
+      padding: 4px 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <h3>Product Entry</h3>
+ 
+  <form onsubmit="event.preventDefault(); addToTable();">
+    <label for="product">Product:</label>
+    <select id="product" onchange="updateRateAndGST()">
+      <option value="">--Select--</option>
+      <option value="Phone">Phone</option>
+      <option value="Table">Table</option>
+      <option value="Pen">Pen</option>
+      <option value="Mouse">Mouse</option>
+      <option value="Copy">Copy</option>
+      <option value="Computer">Computer</option>
+    </select>
+
+    <label for="quantity">Quantity:</label>
+    <input type="number" id="quantity" min="1" value="1" onchange="updateGST()" />
+
+    <label for="rate">Quoted Rate:</label>
+    <input type="text" id="rate" readonly />
+
+    <label for="gstPercent">GST %:</label>
+    <input type="text" id="gstPercent" value="18%" readonly />
+
+    <label for="gstAmount">GST Amount:</label>
+    <input type="text" id="gstAmount" readonly />
+
+    <label for="totalPrice">Total Price:</label>
+    <input type="text" id="totalPrice" readonly />
+
+    <button type="submit">Submit</button>
+  </form>
+
+  <div id="dataSection">
+    <table id="dataTable">
+      <thead>
+        <tr>
+          <th>Product</th>
+          <th>Quantity</th>
+          <th>Quoted Rate</th>
+          <th>GST %</th>
+          <th>GST Amount</th>
+          <th>Total Price</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <script>
+    const productRates = {
+      Phone: 3000,
+      Table: 1000,
+      Pen: 18,
+      Mouse: 800,
+      Copy: 150,
+      Computer: 15000
+    };
+
+    function updateRateAndGST() {
+      const product = document.getElementById("product").value;
+      const rate = productRates[product] || 0;
+      document.getElementById("rate").value = rate;
+      updateGST();
+    }
+
+    function updateGST() {
+      const quantity = parseInt(document.getElementById("quantity").value) || 1;
+      const rate = parseFloat(document.getElementById("rate").value) || 0;
+      const gstPercent = parseFloat(document.getElementById("gstPercent").value);
+
+      const baseAmount = quantity * rate;
+      const gstAmount = baseAmount * gstPercent / 100;
+      const totalPrice = baseAmount + gstAmount;
+
+      document.getElementById("gstAmount").value = gstAmount.toFixed(2);
+      document.getElementById("totalPrice").value = totalPrice.toFixed(2);
+    }
+
+    function addToTable() {
+      const product = document.getElementById("product").value;
+      const quantity = document.getElementById("quantity").value;
+      const rate = document.getElementById("rate").value;
+      const gstPercent = document.getElementById("gstPercent").value;
+      const gstAmount = document.getElementById("gstAmount").value;
+      const totalPrice = document.getElementById("totalPrice").value;
+
+      if (!product || !rate) {
+        alert("Please select a product.");
+        return;
+      }
+
+      const row = document.createElement("tr");
+
+      row.innerHTML = 
+        <td>${product}</td>
+        <td>${quantity}</td>
+        <td>${rate}</td>
+        <td>${gstPercent}</td>
+        <td>${gstAmount}</td>
+        <td>${totalPrice}</td>
+        <td class="action-btns">
+          <button onclick="submitRow(this)">Submit</button>
+          <button class="delete-btn" onclick="deleteRow(this)">Delete</button>
+          <button  class="duplicate-btn" onclick="duplicateRow(this)">Duplicate</button>
+        </td>
+      ;
+
+      document.getElementById("tableBody").appendChild(row);
+      document.getElementById("dataSection").style.display = "block";
+    }
+
+    function submitRow(btn) {
+      const row = btn.closest("tr");
+      const data = [...row.children].slice(0, 6).map(cell => cell.textContent);
+      console.log("Submitting row:", data);
+      alert("Row submitted:\n" + data.join(", "));
+    }
+
+    function deleteRow(btn) {
+      const row = btn.closest("tr");
+      const tbody = document.getElementById("tableBody");
+      tbody.removeChild(row);
+
+      // Hide table if no rows remain
+      if (tbody.rows.length === 0) {
+        document.getElementById("dataSection").style.display = "none";
+      }
+    }
+
+    function duplicateRow(btn) {
+      const row = btn.closest("tr");
+      const clone = row.cloneNode(true);
+
+      // Reattach event handlers to the buttons in the cloned row
+      const buttons = clone.querySelectorAll("button");
+      buttons[0].onclick = function () { submitRow(this); };
+      buttons[1].onclick = function () { deleteRow(this); };
+      buttons[2].onclick = function () { duplicateRow(this); };
+
+      document.getElementById("tableBody").appendChild(clone);
+    }
+
+  </script>
+<a href="?page=form">Enquiry Form </a>
+</body>
+</html> 
